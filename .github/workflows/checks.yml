@@ -8,14 +8,23 @@ on:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
       # v4.0.0. https://github.com/asdf-vm/actions/tree/v4.0.0
       - uses: asdf-vm/actions/setup@1902764435ca0dd2f3388eea723a4f92a4eb8302
+
+      # asdf install on deps for `make lint`
+      - run: asdf install shellcheck
+      - run: asdf install shfmt
 
       - run: make lint
       - run: asdf plugin add gambit $GITHUB_WORKSPACE
